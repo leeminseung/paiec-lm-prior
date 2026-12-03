@@ -3,12 +3,11 @@ OpenAI o4-mini and GPT-4.1 mini. Chosen to show each part of the model: the fore
 level far too low, the benchmark intercept corrects the level, outcomes of one subject move the other's predictions, and
 the subject intercepts and the slope take smaller parts.
 
-Writes fig_worked_table.tex (five GPT-4.1 mini items evenly spaced in forecast rank, shown by domain and the first words of
-the customer's request, with the forecast, our predictions at budgets 1, 7 and 31 and the outcome; then the revealed
-successes of both subjects, the posterior modes and the Beta-binomial baseline) and fig_worked.pdf (mean prediction over
-each subject's scored items by budget, against its success rate, and for GPT-4.1 mini also from its own outcomes only;
-(c) the Laplace posterior of each random effect at budgets 0, 1, 7 and 31).
-Prints the numbers behind the caption. No model calls.
+Writes fig_worked_table.tex (the report's appendix table of this example: five GPT-4.1 mini items evenly spaced in
+forecast rank, shown by domain and the first words of the customer's request, with the forecast, our predictions at
+budgets 1, 7 and 31 and the outcome, the Beta-binomial baseline, then the revealed successes of both subjects). Prints
+the numbers behind the worked-example paragraphs, including the posterior modes and each subject's mean prediction by
+budget with and without the other subject's outcomes. The figure of this example is drawn by fig_update.py. No model calls.
 
 Usage: python -I worked_example.py <out_dir>
 """
@@ -16,14 +15,11 @@ import json
 import os
 import sys
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
+import numpy as np
 
 FIG = "./report/figures"
 sys.path.insert(0, FIG)
-from make_figures import AQUA, BLUE, GRID, INK, INK2, MUTED, ROOT, logit  # noqa: E402
+from make_figures import ROOT, logit  # noqa: E402
 sys.path.insert(0, f"{ROOT}/practice")
 from common import BUDGETS, load_exam  # noqa: E402
 from eval_prior_combo import A0, ALPHA, M, counts  # noqa: E402
@@ -96,7 +92,7 @@ def main():
     pm = members[jm]
     items = sorted(pairs[pm]["targets"], key=lambda t: -pt.get((pm, t["key"]), M))
     picks = [items[int(round(r))] for r in np.linspace(0, len(items) - 1, 5)]
-    sh = lambda v: f"\\shs{{better}}{{{v:.2f}}}{{0}}{{1}} {v:.2f}"
+    sh = lambda v: f"\\shs{{neutral}}{{{v:.2f}}}{{0}}{{1}} {v:.2f}"  # grey: depth is the probability, not better or worse
     rows = ["\\begin{tabular}{@{}lccccc@{}}", "    \\toprule",
             "    & & \\multicolumn{3}{c}{Prediction at budget} & \\\\", "    \\cmidrule(lr){3-5}",
             "    Item: domain, request & Forecast & 1 & 7 & 31 & Outcome \\\\", "    \\midrule",
@@ -109,74 +105,14 @@ def main():
                     + f" & {sum(t['labels'])} of {len(t['labels'])} \\\\")
     rows.append("    Beta-binomial baseline, every item & & " + " & ".join(sh(base[(b, jm)]) for b in SHOW) + " & \\\\")
     rows.append("    \\midrule")
-    rows.append("    \\multicolumn{6}{@{}l}{\\emph{Update from both subjects' revealed outcomes}} \\\\")
+    rows.append("    \\multicolumn{6}{@{}l}{\\emph{Revealed outcomes, used for both subjects}} \\\\")
     for j, pi in enumerate(members):
         acq = pairs[pi]["acquisitions"]
         rows.append(f"    Successes revealed, {names[j]} & & " + " & ".join(f"{sum(a['label'] for a in acq[:b])} of {b}" for b in SHOW) + " & \\\\")
-    rows.append("    $u_B$ (benchmark) & $0$ & " + " & ".join(f"${post[b][0][0]:+.2f}$" for b in SHOW) + " & \\\\")
-    rows.append("    $\\beta_B$ (slope) & $0$ & " + " & ".join(f"${post[b][0][1]:+.2f}$" for b in SHOW) + " & \\\\")
-    for j in range(k):
-        rows.append(f"    $v_{{sB}}$, {names[j]} & $0$ & " + " & ".join(f"${post[b][0][2 + j]:+.2f}$" for b in SHOW) + " & \\\\")
     rows += ["    \\bottomrule", "\\end{tabular}"]
     with open(os.path.join(out_dir, "fig_worked_table.tex"), "w") as f:
         f.write("\n".join(rows) + "\n")
 
-    # (b) mean prediction by budget, (c) posterior of each random effect, stacked to fill the column beside the table
-    plt.rcParams.update({"font.size": 6.5})
-    fig, (ax, cx) = plt.subplots(2, 1, figsize=(2.25, 2.95), gridspec_kw={"height_ratios": [1, 1.25], "hspace": 0.62})
-    xs = np.log2(np.array(BUDGETS) + 1)
-    cols = {jm: BLUE, 1 - jm: AQUA}
-    for j in range(k):
-        ax.axhline(rate[j], color=cols[j], lw=0.7, ls=(0, (1, 1.5)), zorder=1)
-        ax.plot(xs, [mean[(b, j)] for b in BUDGETS], color=cols[j], lw=1.2, marker="o", ms=2.2, zorder=3,
-                label=f"{names[j]}")
-        if j == jm:
-            ax.plot(xs, [own[(b, j)] for b in BUDGETS], color=cols[j], lw=0.9, ls=(0, (3, 2)), zorder=2,
-                    label=f"{names[j]}, without {names[1 - j]}'s outcomes")
-    ax.set_xticks(xs, [str(b) for b in BUDGETS]); ax.set_xlim(-0.2, xs[-1] + 0.2)
-    ax.set_ylim(0.2, 1.18); ax.set_yticks([0.2, 0.4, 0.6, 0.8, 1.0])
-    ax.set_xlabel("Budget", fontsize=6, labelpad=1); ax.set_ylabel("Mean prediction", fontsize=6)
-    ax.legend(loc="upper left", frameon=False, fontsize=5, handlelength=1.6, labelspacing=0.2, borderaxespad=0.1)
-    ax.set_title("(b) Mean prediction over scored items", fontsize=7.2, loc="left", color=INK)
-
-    rows = [("$u_B$", 0), ("$\\beta_B$", 1)] + [(f"$v_{{sB}}$, {names[j]}", 2 + j) for j in range(k)]
-    shades = {0: MUTED, 1: "#9cc0ea", 7: "#3f84d8", 31: "#1d4f91"}
-    grid_x = np.linspace(-2.6, 3.6, 500)
-    for r, (lab, i) in enumerate(rows):
-        base_y = (len(rows) - 1 - r) * 1.0
-        dens = {}
-        for bb in (0, 1, 7, 31):
-            th, C = post[bb]
-            m, sd = th[i], np.sqrt(C[i, i])
-            dens[bb] = np.exp(-0.5 * ((grid_x - m) / sd) ** 2) / sd
-        top = max(d.max() for d in dens.values())
-        for bb in (0, 1, 7, 31):
-            yv = base_y + 0.85 * dens[bb] / top
-            cx.plot(grid_x, yv, color=shades[bb], lw=0.8 if bb == 0 else 1.1, ls=(0, (2, 1.5)) if bb == 0 else "-",
-                    label=("budget 0 (prior)" if bb == 0 else f"{bb}") if r == 0 else None, zorder=3)
-            if bb == 31:
-                cx.fill_between(grid_x, base_y, yv, color=shades[bb], alpha=0.10, lw=0)
-        cx.axhline(base_y, color=GRID, lw=0.5, zorder=1)
-        cx.text(-2.55, base_y + 0.55, lab, fontsize=5.6, color=INK, ha="left", va="center")
-    cx.axvline(0, color=MUTED, lw=0.5, zorder=1)
-    cx.set_yticks([]); cx.set_ylim(-0.05, len(rows) + 0.15); cx.set_xlim(grid_x[0], grid_x[-1])
-    cx.set_xlabel("Value on the logit scale", fontsize=6, labelpad=1)
-    cx.legend(loc="upper center", bbox_to_anchor=(0.5, -0.30), ncol=4, frameon=False, fontsize=5, handlelength=1.3, columnspacing=0.7, handletextpad=0.3, borderaxespad=0)
-    cx.set_title("(c) Posterior of each random effect", fontsize=7.2, loc="left", color=INK)
-    for a_ in (ax, cx):
-        a_.yaxis.grid(a_ is ax, color=GRID, lw=0.5); a_.set_axisbelow(True)
-        for sp in ("top", "right"):
-            a_.spines[sp].set_visible(False)
-        for sp in ("left", "bottom"):
-            a_.spines[sp].set_color(MUTED)
-        a_.tick_params(colors=INK2, labelsize=5.6, pad=1.5)
-    cx.spines["left"].set_visible(False)
-    ax.spines["left"].set_bounds(0.2, 1.0)
-    # (b) narrower so that its tick labels and axis label sit inside the column, flush with (c)'s left edge
-    pc, pb = cx.get_position(), ax.get_position()
-    ax.set_position([pc.x0 + 0.16, pb.y0, pc.x1 - (pc.x0 + 0.16), pb.height])
-    ax.set_title("(b) Mean prediction over scored items", fontsize=7.2, loc="left", color=INK, x=-0.16 / (pc.x1 - pc.x0 - 0.16))
-    fig.savefig(os.path.join(out_dir, "fig_worked.pdf"), bbox_inches="tight", pad_inches=0.02)
 
     for j, pi in enumerate(members):
         print(f"{names[j]}: {len(pairs[pi]['targets'])} scored items, success rate {rate[j]:.3f}, mean forecast {fmean[j]:.3f}")

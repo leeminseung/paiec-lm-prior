@@ -1,83 +1,90 @@
-% Data and method at a glance. Standalone so it can be previewed; the paper includes the compiled PDF.
+% Task and method at a glance. Standalone so it can be previewed; the paper includes the compiled PDF.
+% (a) the task with a real subject and item (tau2-bench, the benchmark of Figure 2); (b) one pair; (c) the predictor.
 \documentclass[tikz,border=2pt]{standalone}
+\usepackage[T1]{fontenc}
 \usepackage{times}
 \usepackage{amsmath}
-\usepackage{booktabs}
-\usepackage{array}
+\usepackage[none]{hyphenat}
 \usetikzlibrary{positioning,arrows.meta,calc,backgrounds}
 \definecolor{ink}{HTML}{0B0B0B}
 \definecolor{ink2}{HTML}{52514E}
 \definecolor{rule}{HTML}{C9C8C3}
 \definecolor{fillA}{HTML}{EEF4FC}
 \definecolor{fillB}{HTML}{FDF0EA}
-\definecolor{fillC}{HTML}{EAF7F1}
+\definecolor{fillG}{HTML}{F4F4F2}
 \definecolor{blue}{HTML}{2A78D6}
-\definecolor{orange}{HTML}{EB6834}
-\definecolor{aqua}{HTML}{1BAF7A}
-\newcommand{\chip}[1]{\tikz[baseline=-0.6ex]\fill[#1] (0,0) rectangle (0.22,0.22);}
 \begin{document}
 \begin{tikzpicture}[
   font=\footnotesize, text=ink,
   box/.style={draw=rule, rounded corners=2pt, align=center, inner sep=3pt, line width=0.5pt},
+  card/.style={draw=rule, rounded corners=2pt, align=left, inner sep=4pt, line width=0.5pt, minimum height=1.55cm},
   arr/.style={-{Stealth[length=4pt]}, draw=ink2, line width=0.6pt},
   lab/.style={font=\footnotesize\bfseries, anchor=west}
 ]
-% ---------------- (a) uses of measurement-db, as a table ----------------
-% The figure spans x = 0 to about 15.8 (the right edge of panel (c)); panel (a) is centred on that width.
-\def\CX{7.9}
+% ---------------- (a) the task, on a real subject and item ----------------
 \coordinate (O) at (0,0);
-\node[anchor=north, inner sep=0pt] (tab) at (\CX,0) {%
-\renewcommand{\arraystretch}{1.12}%
-\begin{tabular}{@{}l l r r l l@{}}
-\toprule
- & Set & Benchmarks & Pairs & Used for & Reaches the predictor \\
-\midrule
-\chip{blue!35} & Validation proxies (2) & $2 \times 7$ & $2 \times 9$ & every design choice & no \\
-\chip{blue!80} & Held-out proxies (3) & $3 \times 7$ & $3 \times 9$ & final evaluation & no \\
-\chip{orange!70} & Calibration and analysis set & 121$^{\ast}$ & 332 & $\sigma_B, \sigma_P, \tau$ and Section 5 & $\sigma_B, \sigma_P, \tau$ \\
-\chip{aqua!70} & \quad its part outside every proxy & 100 & 269 & error analysis (Section 5.3) & no \\
-\chip{ink2!35} & Baseline training set & 105 & 9{,}047 & outcome-only baselines & no \\
-\bottomrule
-\end{tabular}};
-\node[lab] at ($(tab.north -| O)+(0,0.3)$) {(a) How the public training release (measurement-db) is used, split by whole benchmarks};
-\node[anchor=north, font=\scriptsize, text=ink2] at ($(tab.south)+(0,-0.05)$)
-  {Each proxy has 7 benchmarks, 9 subject--benchmark pairs and at most 1{,}000 items. $^{\ast}$Includes the 21 held-out benchmarks.};
+\node[lab] at (O) {(a) The task: will subject $s$ succeed on item $i$ of a new benchmark?};
+\node[card, anchor=north west, text width=3.35cm] (subj) at (0,-0.32) {%
+  \textbf{subject} $s$\\[1pt]
+  GPT-4.1 mini, OpenAI\\
+  released 2025-04-14\\
+  harness tau2-bench};
+\node[font=\normalsize, text=ink2] (plus) at ($(subj.east)+(0.3,0)$) {$+$};
+\node[card, anchor=west, text width=7.35cm] (item) at ($(plus.east)+(0.05,0)$) {%
+  \textbf{item} $i$ {\scriptsize\color{ink2} on} \texttt{\scriptsize benchmark\_165419}{\scriptsize\color{ink2}, an anonymous id}\\[1pt]
+  {\scriptsize airline policy, tools and a simulated customer's brief: ``You want to cancel reservation EHGLP3. It may be more than 24 hours after booking, but it is ok because you were out of town for that time.''}};
+\node[card, fill=fillA, anchor=west, text width=2.45cm, align=center] (out) at ($(item.east)+(0.55,0)$) {%
+  $\Pr(y_{si}{=}1)\,?$\\[3pt]
+  {\scriptsize\color{ink2} hidden outcome:\\ 4 of 4 attempts succeed}};
+\draw[arr] (item.east) -- (out.west);
 % ---------------- (b) one pair ----------------
-\coordinate (B) at ($(tab.south -| O)+(0,-1.0)$);
+\coordinate (B) at ($(subj.south -| O)+(0,-0.62)$);
 \node[lab] at (B) {(b) One subject--benchmark pair};
 % panel (b) content spans about 15.3 of the 15.8 width, so it is shifted right by 0.25 to sit in the centre
 \begin{scope}[shift={($(B)+(0.25,0)$)}]
 \def\s{0.262}
 \def\X{2.2}
-\node[box, text width=1.7cm, anchor=north west] (pair) at (0,-0.3) {88--152 items,\\ shuffled once};
+\node[box, text width=1.7cm, anchor=north west] (pair) at (0,-0.3) {80--134 items,\\ shuffled once};
 \node[anchor=west, font=\footnotesize] at (\X-0.05,-0.42) {\textbf{acquisition pool}, revealed in a fixed order};
 \foreach \i in {1,...,31} { \fill[blue!70] ({\X+(\i-1)*\s},-0.95) rectangle ++(0.2,0.24); }
-\foreach \i in {32,...,38} { \fill[rule] ({\X+(\i-1)*\s},-0.95) rectangle ++(0.2,0.24); }
+\foreach \i in {32,...,38} { \fill[rule!60] ({\X+(\i-1)*\s},-0.95) rectangle ++(0.2,0.24); }
+\node[font=\scriptsize, text=ink2] at ({\X+34.5*\s},-0.56) {unused};
 \foreach \b in {1,3,7,15,31} {
   \draw[ink2, line width=0.4pt] ({\X+(\b-1)*\s+0.1},-0.97) -- ++(0,-0.1);
   \node[font=\scriptsize, text=ink2] at ({\X+(\b-1)*\s+0.1},-1.2) {\b};
 }
-\node[font=\scriptsize, text=ink2, anchor=west] at ({\X+38*\s},-0.83) {budget $b$: first $b$ shown};
+\node[font=\scriptsize, text=ink2, anchor=west] at ({\X+38*\s},-0.83) {budget $b$: first $b$ revealed};
 \node[anchor=west, font=\footnotesize] at (\X-0.05,-1.5) {\textbf{evaluation pool}, scored at every budget};
 \foreach \i in {1,...,38} { \fill[ink2!40] ({\X+(\i-1)*\s},-2.02) rectangle ++(0.2,0.24); }
 \node[font=\scriptsize, text=ink2, anchor=west] at ({\X+38*\s},-1.9) {Brier $B_b$ $\rightarrow$ ALC (Eq.~1)};
 \draw[arr] ($(pair.east)+(0,0.12)$) -- (\X-0.1,-0.83);
 \draw[arr] ($(pair.east)+(0,-0.12)$) -- (\X-0.1,-1.9);
+% the revealed outcomes feed the prediction of every scored item
+\draw[arr] ({\X+23*\s+0.1},-1.0) -- ({\X+23*\s+0.1},-1.74);
+\node[font=\scriptsize, text=ink2, anchor=west] at ({\X+23*\s+0.2},-1.42) {used for every prediction};
 \end{scope}
 % ---------------- (c) the predictor ----------------
 \coordinate (C) at ($(B)+(0,-2.85)$);
 \begin{scope}[shift={(C)}]
 \node[lab] at (0, 0) {(c) The predictor};
-\node[box, text width=1.7cm, anchor=north west, minimum height=1.25cm] (in) at (0,-0.3) {subject $s$,\\ item $i$};
-\node[box, fill=fillB, text width=2.0cm, anchor=north west, minimum height=1.25cm] (fc) at (2.2,-0.3) {\textbf{LLM forecaster}\\ $q_{si}$, never sees\\ outcomes};
-\node[box, fill=fillA, text width=6.4cm, anchor=north west, minimum height=1.25cm] (model) at (4.95,-0.3)
+% top lane: what feeds the random effects
+\node[box, fill=fillG, text width=3.8cm, anchor=north west] (cal) at (4.95,-0.3)
+  {\textbf{calibration set}, fixed once\\ {\scriptsize 121 public benchmarks set $\sigma_B, \sigma_P, \tau$: how far the effects may move}};
+\node[box, fill=fillA, text width=3.8cm, anchor=north west] (rev) at (9.15,-0.3)
+  {\textbf{revealed outcomes}, every budget\\ {\scriptsize all subjects on $B$, each with its own $q$, set $u_B$, $\beta_B$, $v_{sB}$}};
+\coordinate (low) at ($(cal.south)+(0,-0.45)$);
+% bottom lane: the prediction
+\node[box, text width=1.7cm, anchor=north west, minimum height=1.25cm] (in) at (0,0 |- low) {subject $s$,\\ item $i$};
+\node[box, fill=fillB, text width=2.0cm, anchor=north west, minimum height=1.25cm] (fc) at (2.2,0 |- low) {\textbf{LLM forecaster}\\ $q_{si}$, never sees\\ outcomes};
+\node[box, text width=7.75cm, anchor=north west, minimum height=1.25cm] (model) at (4.95,0 |- low)
   {\mbox{$\operatorname{logit}\Pr(y_{si}{=}1) = (1{+}\beta_B)\operatorname{logit} q_{si} + u_B + v_{sB}$}\\[3pt]
-   {\scriptsize\hyphenpenalty=10000 random effects: $u_B$ and slope $\beta_B$ for the benchmark, $v_{sB}$ for the pair}};
-\node[box, text width=2.75cm, anchor=north west, minimum height=1.25cm] (rev) at (12.85,-0.3)
-  {\hyphenpenalty=10000 revealed outcomes\\ on $B$ from all subjects,\\ each with its own $q$};
+   {\scriptsize\hyphenpenalty=10000 with no outcome yet the effects are 0 and the forecast stands, pulled toward 0.5}};
+\node[box, text width=1.75cm, anchor=north west, minimum height=1.25cm] (out) at (13.6,0 |- low) {prediction\\ $\hat p_{si}$ (Eq.~3)};
 \draw[arr] (in) -- (fc);
 \draw[arr] (fc) -- (model);
-\draw[arr] (rev) -- node[above, font=\scriptsize, text=ink2] {posterior} (model);
+\draw[arr] (model) -- (out);
+\draw[arr] (cal.south) -- node[right, font=\scriptsize, text=ink2] {prior} (cal.south |- model.north);
+\draw[arr] (rev.south) -- node[right, font=\scriptsize, text=ink2] {posterior} (rev.south |- model.north);
 \end{scope}
 \begin{scope}[on background layer]
 \fill[white] ($(current bounding box.south west)+(-0.1,-0.1)$) rectangle ($(current bounding box.north east)+(0.1,0.1)$);

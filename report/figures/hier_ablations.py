@@ -7,13 +7,13 @@ Validation proxies (rehearsal-02 and proxy-confirm-1026, 18 pairs), each row aga
   - a Student-t prior on u_B (3 df, scale 0.58);
   - the outcome-aware forecast (outcome_judge.py), which reads the revealed items and their outcomes, replacing our
     prediction, or logit-averaged with it, at budgets 1, 3 and 7.
-All five proxies (45 pairs) and the three held-out ones (27 pairs):
+Validation proxies (18 pairs) and held-out proxies (27 pairs), reported separately:
   - the forecast alone, and the model fitted on each pair's own outcomes only (other subjects ignored);
 Sampled cases of the validation proxies (ten targets per pair at budgets 7 and 31, batched_judge.py):
   - the submission's batched forecasts (one request returns the pair's revealed items and the target) in place of the
     separate forecasts for the pair's own items; other subjects keep their separate forecasts, since the sample has no
     batched forecasts for them. Also the token use and cost of those batched requests.
-All five proxies (45 pairs):
+Validation and held-out proxies, reported separately:
   - the BLE acquisition rule (accept a candidate when its prediction lies within 0.15 of 0.5) against random order.
     Decisions use the hierarchical model's prediction from the pair's own accepted outcomes, other pairs ignored at
     decision time; scoring uses the hierarchical model with every pair's accepted outcomes.
@@ -160,7 +160,9 @@ def acquisition_rows():
             line.append(f"{policy} {v.mean():.4f}")
         clusters += [(label, p["benchmark_name"]) for p in full["pairs"]]
         print(f"{label:13} " + " | ".join(line), flush=True)
-    report("acquisition, all five proxies", rows, "random", clusters)
+    for grp in ("validation", "held-out"):
+        keep = [i for i, c in enumerate(clusters) if c[0].startswith(grp)]
+        report(f"acquisition, {grp} proxies", {k: [v[i] for i in keep] for k, v in rows.items()}, "random", [clusters[i] for i in keep])
 
 
 SPECS = [("validation 1", "rehearsal-02", "r02-opus-low-fb", "r02-exemplar-opus-low-fb"),
@@ -182,9 +184,9 @@ def own_pair_rows():
         for name, pred in found.items():
             rows.setdefault(name, []).extend(pair_alc(exam, pred))
         clusters += [(label, p["benchmark_name"]) for p in exam["pairs"]]
-    report("all five proxies", rows, "ours", clusters)
-    keep = [i for i, c in enumerate(clusters) if c[0].startswith("held-out")]
-    report("three held-out proxies", {k: [v[i] for i in keep] for k, v in rows.items()}, "ours", [clusters[i] for i in keep])
+    for grp in ("validation", "held-out"):
+        keep = [i for i, c in enumerate(clusters) if c[0].startswith(grp)]
+        report(f"{grp} proxies", {k: [v[i] for i in keep] for k, v in rows.items()}, "ours", [clusters[i] for i in keep])
 
 
 def batched_rows():

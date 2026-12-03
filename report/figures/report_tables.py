@@ -1,4 +1,4 @@
-"""Main results table: Brier ALC of every predictor on the three untouched proxy evaluations and on all five, with 95%
+"""Main results table: Brier ALC of every predictor on the three held-out proxy evaluations and on the two validation ones, with 95%
 benchmark-bootstrap intervals for the difference from the non-LLM rule. No model calls.
 
 Rows: constant 0.5, the organizers' Empirical Mean, the public J2 rule, the non-LLM rule (our count update with the
@@ -83,9 +83,8 @@ def main():
         for r in ROWS:
             allp[r] += out[r]
         clusters += cl
-    table({"(10/28-1)", "(10/28-2)", "(10/28-3)"}, allp, clusters, "three untouched proxies")
-    table({"(10/26)", "(10/28-1)", "(10/28-2)", "(10/28-3)"}, allp, clusters, "four non-development proxies")
-    table({s[0] for s in SPECS}, allp, clusters, "all five proxies")
+    table({"(10/28-1)", "(10/28-2)", "(10/28-3)"}, allp, clusters, "three held-out proxies")
+    table({"(10/20)", "(10/26)"}, allp, clusters, "two validation proxies")
 
 
 if __name__ == "__main__":

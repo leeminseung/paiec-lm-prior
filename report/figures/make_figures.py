@@ -156,9 +156,9 @@ def fig_learning_curve(out_dir):
 # ---------- Figure: recognition vs accuracy ----------
 JUDGE_LABEL = {"Opus high, thinking": "Opus 5.5 (high, thinking)", "Opus low": "Opus 5.5",
                "Opus low, analyse only": "Opus 5.5 (analyse only)", "Sonnet low": "Sonnet 5.5",
-               "Haiku low": "Haiku 5.5", "GLM-5.3 Flash": "GLM-5.3 Flash (default effort)", "Muse Spark Open": "Muse Spark Open",
-               "DeepSeek V4.1 Flash low": "DeepSeek V4.1 Flash", "MiniMax M3.1 Flash": "MiniMax M3.1 Flash",
-               "MiniMax M3": "MiniMax M3", "GPT-6.1 Sol low": "GPT-6.1 Sol", "GPT-6.1 Terra low": "GPT-6.1 Terra",
+               "Haiku low": "Haiku 5.5", "GLM-5.3 Flash": "GLM-5.3 Flash (default)", "Muse Spark Open": "Muse Spark Open (default)",
+               "DeepSeek V4.1 Flash low": "DeepSeek V4.1 Flash", "MiniMax M3.1 Flash": "MiniMax M3.1 Flash (default)",
+               "MiniMax M3": "MiniMax M3 (medium)", "GPT-6.1 Sol low": "GPT-6.1 Sol", "GPT-6.1 Terra low": "GPT-6.1 Terra",
                "GPT-6 Luna low": "GPT-6 Luna"}
 
 

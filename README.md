@@ -6,7 +6,7 @@ Code and forecasts behind our technical report for the Predictive AI Evaluation 
 
 | Folder | What it holds |
 |---|---|
-| `submission/` | The predictor submitted to Codabench (submission 1027388). |
+| `submission/` | The predictor submitted to Codabench (submission 1027388), unchanged. Its docstring says the three standard deviations were not estimated on proxy data, but the 121 calibration benchmarks include the 21 benchmarks of the held-out proxies (see the report's Limitations). |
 | `practice/` | The method, the forecasters' API calls, the exam builders and the evaluation code. |
 | `report/figures/`, `analysis/` | The scripts behind the report's tables, figures and numbers. None of them calls a model. |
 | `runs/` | Every forecast we collected, one folder per run, as JSON lines with the numbers and run metadata. |
@@ -66,18 +66,20 @@ Scripts print their numbers to standard output, except the figure scripts, which
 | Report | Command |
 |---|---|
 | Table 1 (all rows but the IRT model), Table 3 (ALC per proxy), per-proxy numbers in Appendix E | `report/figures/report_tables.py` |
-| Table 1, IRT model row | `practice/irt_baseline.py fit <params.json> <exam_dirs>`, then `practice/baseline_eval.py` (arguments in their docstrings, fitted parameters in `runs/irt-baseline/params.json`) |
+| IRT model rows of Tables 1 and 8 | `practice/irt_baseline.py fit <params.json> <exam_dirs>`, then `practice/baseline_eval.py` (arguments in their docstrings, fitted parameters in `runs/irt-baseline/params.json`) |
 | Figure 1 | `pdflatex report/figures/fig_data.tex` |
-| Figure 2 (worked example) and its paragraph in Section 3.3 | `report/figures/worked_example.py report/paper/figures` |
-| Figures 3 and 4 | `report/figures/make_overview.py <out_dir>` |
-| Table 2, Section 4.3 | `FC_EXTRA=1 report/figures/forecaster_constants.py 20` (constants and held-out ALC, with 20 bootstrap draws for the intervals of a and b), `analysis/recal_alone.py` (recalibrated forecast alone). Table 2 uses this default. Adding `FC_EXCLUDE_HELDOUT=1` refits the constants without the held-out benchmarks, the check in the report's Limitations. |
+| Figure 2 | `report/figures/fig_update.py <out_dir>` |
+| Table 4 and the worked example in Section 3.3 and Appendix E | `report/figures/worked_example.py report/paper/figures` |
+| Figures 3, 4 and 5 | `report/figures/make_overview.py <out_dir>` (Figure 3b plots the values of Table 5) |
+| Table 5, Figure 3b, Section 4.3 | `FC_EXTRA=1 report/figures/forecaster_constants.py 20` (constants and held-out ALC, with 20 bootstrap draws for the intervals of a and b), `analysis/recal_alone.py` (recalibrated forecast alone). Table 5 uses this default. Adding `FC_EXCLUDE_HELDOUT=1` refits the constants without the held-out benchmarks, the check in the report's Limitations. |
 | Section 4.4, MathArena in Appendix E | `analysis/ma_update.py`, `analysis/ma_slope_sep.py`, `analysis/ma_slope_aug.py` (the August sets used to design the slope) |
-| Table 4, Section 5.1 | `FC_EXTRA=1 analysis/gap_levels_family.py`, `analysis/matharena_eval.py`, `analysis/followups_1102.py` |
-| Section 5.2, Table 8 | `practice/memory_generalization.py <out.csv>`, `report/figures/recognition_checks.py` |
-| Section 5.3 | `practice/error_sharing.py exams/mdb-judge-1027 runs/mdb-judge-opus-low` |
-| Section 5.4, Table 6 | `report/figures/hier_ablations.py`, `practice/acquisition_eval.py` |
-| Table 5 (BLE) | `practice/ble_b0_compare.py`, `practice/ble_budget_compare.py` |
-| Table 7 (effort) | `analysis/effort_pair.py`, `analysis/effort_claude_onepair.py` |
+| Table 6, Section 5.1 | `FC_EXTRA=1 analysis/gap_levels_family.py`, `analysis/matharena_eval.py`, `analysis/followups_1102.py` |
+| Section 5.2, Figure 4, Table 10 | `practice/memory_generalization.py <out.csv>`, `report/figures/recognition_checks.py` |
+| Section 5.3 (its scatter is Figure 2a, drawn by `fig_update.py`) | `practice/error_sharing.py exams/mdb-judge-1027 runs/mdb-judge-opus-low` |
+| Section 4.2 (second forecast, acquisition rule), Table 8 | `report/figures/hier_ablations.py`, `practice/acquisition_eval.py` |
+| Appendix A (forecasts Opus 5.5 did not answer itself), Appendix E (slope prior) | `report/figures/review_checks.py` |
+| Table 7 (BLE) | `practice/ble_b0_compare.py`, `practice/ble_budget_compare.py` |
+| Table 9 (effort) | `analysis/effort_pair.py`, `analysis/effort_claude_onepair.py` |
 
 ## Collect forecasts again
 
